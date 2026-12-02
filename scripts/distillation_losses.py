@@ -450,7 +450,7 @@ def topk_temperature_kl_loss(
     temperature: float = 2.0,
     mask: torch.Tensor | None = None,
 ) -> torch.Tensor:
-    if temperature <= 0:
+    if not math.isfinite(temperature) or temperature <= 0:
         raise ValueError("temperature must be positive")
     if student_logits.ndim != 3:
         raise ValueError("student_logits must have shape (batch, sequence, vocab)")
@@ -462,6 +462,8 @@ def topk_temperature_kl_loss(
         raise ValueError("teacher top-k tensors must match the student batch and sequence shape")
     if teacher_topk_indices.numel() == 0:
         raise ValueError("teacher top-k tensors must not be empty")
+    if not torch.isfinite(student_logits).all() or not torch.isfinite(teacher_topk_logits).all():
+        raise ValueError("student and teacher top-k logits must be finite")
     if teacher_topk_indices.dtype not in (torch.uint8, torch.int8, torch.int16, torch.int32, torch.int64):
         raise ValueError("teacher top-k token ids must be integers")
     if teacher_topk_indices.min().item() < 0 or teacher_topk_indices.max().item() >= student_logits.shape[-1]:

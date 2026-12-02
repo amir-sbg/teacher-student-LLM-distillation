@@ -108,6 +108,14 @@ def test_topk_loss_rejects_duplicate_teacher_token_ids() -> None:
         topk_temperature_kl_loss(student, ids, logits)
 
 
+def test_topk_loss_rejects_nonfinite_cached_teacher_logits() -> None:
+    student = torch.zeros((1, 1, 4))
+    ids = torch.tensor([[[1, 2]]])
+    logits = torch.tensor([[[float("nan"), 1.0]]])
+    with pytest.raises(ValueError, match="must be finite"):
+        topk_temperature_kl_loss(student, ids, logits)
+
+
 def test_topk_loss_rejects_fractional_teacher_token_ids() -> None:
     student = torch.zeros((1, 1, 4))
     ids = torch.tensor([[[1.2, 2.0]]])
