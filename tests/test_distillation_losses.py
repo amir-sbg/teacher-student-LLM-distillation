@@ -116,6 +116,15 @@ def test_topk_loss_rejects_fractional_teacher_token_ids() -> None:
         topk_temperature_kl_loss(student, ids, logits)
 
 
+def test_hard_ce_handles_batches_without_supervised_tokens() -> None:
+    student = torch.zeros((1, 2, 3), requires_grad=True)
+    loss = hard_ce_loss(student, torch.full((1, 2), -100))
+    loss.backward()
+
+    assert loss.item() == 0.0
+    assert torch.count_nonzero(student.grad) == 0
+
+
 def test_reverse_kl_is_zero_for_matching_distributions() -> None:
     logits = torch.tensor([[[2.0, 0.5, -1.0], [0.0, 0.2, 0.8]]])
 

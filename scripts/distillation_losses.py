@@ -491,6 +491,8 @@ def hard_ce_loss(
         raise ValueError("student_logits must have shape (batch, sequence, vocab)")
     if labels.shape != student_logits.shape[:2]:
         raise ValueError("labels must have shape (batch, sequence)")
+    if not torch.any(labels != ignore_index):
+        return student_logits.sum() * 0.0
     return F.cross_entropy(
         student_logits.reshape(-1, student_logits.shape[-1]),
         labels.reshape(-1),
