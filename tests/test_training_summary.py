@@ -42,6 +42,13 @@ def test_training_summary_validates_trend_window() -> None:
         summarize_training([{"loss": 1.0}], trend_window=1)
 
 
+def test_training_summary_rejects_nonfinite_losses() -> None:
+    with pytest.raises(ValueError, match="eval_loss must be finite"):
+        summarize_training([{"train_loss": 1.0, "eval_loss": float("nan")}])
+    with pytest.raises(ValueError, match="plateau_tolerance"):
+        summarize_training([{"train_loss": 1.0}], plateau_tolerance=float("nan"))
+
+
 def test_load_metric_rows_supports_jsonl(tmp_path) -> None:
     path = tmp_path / "history.jsonl"
     path.write_text(

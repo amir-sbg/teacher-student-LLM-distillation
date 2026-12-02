@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 from pathlib import Path
 from statistics import mean
 
@@ -29,8 +30,8 @@ def summarize_training(
         raise ValueError("at least one metric row is required")
     if trend_window < 2:
         raise ValueError("trend_window must be at least 2")
-    if plateau_tolerance < 0:
-        raise ValueError("plateau_tolerance must not be negative")
+    if not math.isfinite(plateau_tolerance) or plateau_tolerance < 0:
+        raise ValueError("plateau_tolerance must be finite and non-negative")
 
     train_losses = _values(rows, "train_loss", "loss")
     val_losses = _values(rows, "eval_loss", "val_loss", "validation_loss")
@@ -66,7 +67,9 @@ def _values(rows: list[dict], *keys: str) -> list[float]:
     for row in rows:
         for key in keys:
             value = row.get(key)
-            if isinstance(value, (int, float)):
+            if isinstance(value, (int, float)) and not isinstance(value, bool):
+                if not math.isfinite(value):
+                    raise ValueError(f"{key} must be finite")
                 values.append(float(value))
                 break
     return values
