@@ -39,6 +39,17 @@ def test_masked_mean_uses_only_supervised_tokens() -> None:
     assert masked_mean(values, mask) == torch.tensor(4.0)
 
 
+def test_masked_mean_normalizes_fractional_token_weights() -> None:
+    values = torch.tensor([2.0, 6.0])
+    weights = torch.tensor([0.25, 0.25])
+    assert masked_mean(values, weights).item() == pytest.approx(4.0)
+
+
+def test_masked_mean_rejects_invalid_weights() -> None:
+    with pytest.raises(ValueError, match="mask weights"):
+        masked_mean(torch.ones(2), torch.tensor([1.0, float("nan")]))
+
+
 def test_distillation_schedule_ramps_teacher_weight() -> None:
     first = distillation_schedule(
         0,

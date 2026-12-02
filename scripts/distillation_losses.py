@@ -44,7 +44,9 @@ def masked_mean(values: torch.Tensor, mask: torch.Tensor | None = None) -> torch
     if mask.shape != values.shape:
         raise ValueError("mask must have the same shape as values")
     weights = mask.to(dtype=values.dtype)
-    denominator = weights.sum().clamp_min(1.0)
+    if not torch.isfinite(weights).all() or torch.any(weights < 0):
+        raise ValueError("mask weights must be finite and non-negative")
+    denominator = weights.sum().clamp_min(torch.finfo(values.dtype).eps)
     return (values * weights).sum() / denominator
 
 
