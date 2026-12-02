@@ -70,6 +70,16 @@ def test_distillation_schedule_respects_warmup() -> None:
     assert after_warmup["alpha"] == 0.75
 
 
+@pytest.mark.parametrize("setting,value", [
+    ("start_alpha", float("nan")),
+    ("end_temperature", float("inf")),
+    ("warmup_steps", 5),
+])
+def test_distillation_schedule_rejects_invalid_controls(setting: str, value: float) -> None:
+    with pytest.raises(ValueError):
+        distillation_schedule(0, total_steps=5, **{setting: value})
+
+
 def test_temperature_kl_is_zero_for_matching_logits() -> None:
     logits = torch.tensor([[[1.0, 0.5, -0.5], [0.1, 0.2, 0.3]]])
     mask = torch.tensor([[1, 1]], dtype=torch.bool)

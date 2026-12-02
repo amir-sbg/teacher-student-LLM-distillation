@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 import torch
 import torch.nn.functional as F
 
@@ -18,11 +19,11 @@ def distillation_schedule(
         raise ValueError("total_steps must be at least 1")
     if step < 0:
         raise ValueError("step must be non-negative")
-    if warmup_steps < 0:
-        raise ValueError("warmup_steps must not be negative")
-    if not 0 <= start_alpha <= 1 or not 0 <= end_alpha <= 1:
+    if not 0 <= warmup_steps < total_steps:
+        raise ValueError("warmup_steps must be within the training schedule")
+    if not math.isfinite(start_alpha) or not math.isfinite(end_alpha) or not 0 <= start_alpha <= 1 or not 0 <= end_alpha <= 1:
         raise ValueError("alpha values must be between 0 and 1")
-    if start_temperature <= 0 or end_temperature <= 0:
+    if not math.isfinite(start_temperature) or not math.isfinite(end_temperature) or start_temperature <= 0 or end_temperature <= 0:
         raise ValueError("temperature values must be positive")
 
     clipped_step = min(step, total_steps - 1)
